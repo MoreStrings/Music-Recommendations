@@ -1,4 +1,7 @@
 import logging
+import os
+
+LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "etl.log")
 
 logging.basicConfig(
     filename="etl.log",
@@ -8,3 +11,6 @@ logging.basicConfig(
 
 def log_info(message):
     logging.info(message)
+
+def log_error(message):
+    logging.error(message)

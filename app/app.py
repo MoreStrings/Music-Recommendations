@@ -9,6 +9,11 @@ st.title("Music Recommendation Explorer")
 
 artist_input = st.text_input("Enter your favorite artist")
 
+# session state flag
+if "data_loaded" not in st.session_state:
+    st.session_state.data_loaded = False
+
+
 if st.button("Fetch Music Data"):
 
     with st.spinner("Running ETL pipeline..."):
@@ -19,12 +24,17 @@ if st.button("Fetch Music Data"):
         st.error("Artist not found")
     else:
         st.success(f"Using artist: {artist}")
+        st.session_state.data_loaded = True
 
-conn = sqlite3.connect("data/music.db")
 
-try:
+# Only show charts if user fetched data
+if st.session_state.data_loaded:
+
+    conn = sqlite3.connect("data/music.db")
 
     df = pd.read_sql("SELECT * FROM tracks", conn)
+
+    conn.close()
 
     st.subheader("Top Tracks")
 
@@ -55,7 +65,5 @@ try:
         file_name="music_data.csv"
     )
 
-except:
-    st.info("No data yet. Fetch an artist to start.")
-
-conn.close()
+else:
+    st.info("Enter an artist and click 'Fetch Music Data' to begin.")
