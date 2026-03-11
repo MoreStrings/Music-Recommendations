@@ -100,9 +100,9 @@ st.markdown("---")
 
 col_in, col_btn = st.columns([5, 1])
 with col_in:
-    artist_input = st.text_input("", placeholder="Enter an artist — e.g. Radiohead", label_visibility="collapsed")
+    artist_input = st.text_input("Artist", placeholder="Enter an artist — e.g. Radiohead", label_visibility="collapsed")
 with col_btn:
-    fetch_btn = st.button("▶  Fetch", use_container_width=True)
+    fetch_btn = st.button("▶  Fetch", width="stretch")
 
 if "data_loaded" not in st.session_state:
     st.session_state.data_loaded = False
@@ -150,7 +150,7 @@ if st.session_state.data_loaded:
                      hover_data=["listeners", "plays_per_listener"],
                      labels={"playcount":"Playcount","track_name":"","artist_name":"Artist"})
         fig.update_layout(yaxis=dict(categoryorder="total ascending"))
-        st.plotly_chart(L(fig, height=500), use_container_width=True)
+        st.plotly_chart(L(fig, height=500), width="stretch")
 
         # Listeners vs Playcount scatter
         st.markdown("<div class='section-header'>Listeners vs Playcount</div>", unsafe_allow_html=True)
@@ -160,7 +160,7 @@ if st.session_state.data_loaded:
                           hover_data=["track_name","plays_per_listener"],
                           color_discrete_sequence=PALETTE,
                           labels={"artist_name":"Artist"})
-        st.plotly_chart(L(fig2, height=440), use_container_width=True)
+        st.plotly_chart(L(fig2, height=440), width="stretch")
 
         # Plays per listener (engagement) — top 20
         st.markdown("<div class='section-header'>Most Replayed Tracks (Plays per Listener)</div>", unsafe_allow_html=True)
@@ -170,7 +170,7 @@ if st.session_state.data_loaded:
                       color_discrete_sequence=PALETTE,
                       labels={"plays_per_listener":"Avg Replays per Listener","track_name":""})
         fig3.update_layout(yaxis=dict(categoryorder="total ascending"))
-        st.plotly_chart(L(fig3, height=500), use_container_width=True)
+        st.plotly_chart(L(fig3, height=500), width="stretch")
 
         # Distributions side by side
         st.markdown("<div class='section-header'>Distributions</div>", unsafe_allow_html=True)
@@ -179,12 +179,12 @@ if st.session_state.data_loaded:
             fh1 = px.histogram(clean_df, x="playcount", nbins=35, color="artist_name",
                                barmode="overlay", opacity=0.72,
                                color_discrete_sequence=PALETTE, title="Playcount Distribution")
-            st.plotly_chart(L(fh1, height=320), use_container_width=True)
+            st.plotly_chart(L(fh1, height=320), width="stretch")
         with c2:
             fh2 = px.histogram(clean_df, x="listeners", nbins=35, color="artist_name",
                                barmode="overlay", opacity=0.72,
                                color_discrete_sequence=PALETTE, title="Listeners Distribution")
-            st.plotly_chart(L(fh2, height=320), use_container_width=True)
+            st.plotly_chart(L(fh2, height=320), width="stretch")
 
         if has_duration:
             st.markdown("<div class='section-header'>Track Duration Distribution</div>", unsafe_allow_html=True)
@@ -194,17 +194,24 @@ if st.session_state.data_loaded:
                                   nbins=30, color="artist_name", barmode="overlay",
                                   opacity=0.75, color_discrete_sequence=PALETTE,
                                   title="Duration (seconds)")
-                st.plotly_chart(L(fd, height=320), use_container_width=True)
+                st.plotly_chart(L(fd, height=320), width="stretch")
             with c4:
+                bucket_df = (
+                    clean_df[clean_df["duration_bucket"] != "unknown"]
+                    .groupby("duration_bucket")
+                    .size()
+                    .reset_index(name="count")
+                )
+
                 fb = px.bar(
-                    clean_df[clean_df["duration_bucket"] != "unknown"]["duration_bucket"]
-                    .value_counts().reset_index().rename(columns={"index":"bucket","duration_bucket":"count"}),
-                    x="duration_bucket", y="count",
+                    bucket_df,
+                    x="duration_bucket",
+                    y="count",
                     color_discrete_sequence=["#4ECDC4"],
                     title="Duration Buckets",
-                    labels={"duration_bucket":"Bucket","count":"Tracks"},
+                    labels={"duration_bucket": "Bucket", "count": "Tracks"},
                 )
-                st.plotly_chart(L(fb, height=320), use_container_width=True)
+                st.plotly_chart(L(fb, height=320), width="stretch")
 
         # Correlation heatmap
         st.markdown("<div class='section-header'>Correlation Heatmap</div>", unsafe_allow_html=True)
@@ -215,7 +222,7 @@ if st.session_state.data_loaded:
         fc = px.imshow(corr, text_auto=".2f",
                        color_continuous_scale=[[0,"#1a1a2e"],[0.5,"#4ECDC4"],[1,"#FFE66D"]],
                        zmin=-1, zmax=1, title="Pearson Correlation")
-        st.plotly_chart(L(fc, height=400), use_container_width=True)
+        st.plotly_chart(L(fc, height=400), width="stretch")
 
     # ── TAB 2: By Artist ──
     with tabs[1]:
@@ -239,14 +246,14 @@ if st.session_state.data_loaded:
                          title="Avg Playcount per Artist",
                          labels={"avg_playcount":"Avg Playcount","artist_name":""})
             fa1.update_layout(showlegend=False, xaxis_tickangle=-30)
-            st.plotly_chart(L(fa1, height=360), use_container_width=True)
+            st.plotly_chart(L(fa1, height=360), width="stretch")
         with c2:
             fa2 = px.bar(artist_stats, x="artist_name", y="avg_listeners",
                          color="artist_name", color_discrete_sequence=PALETTE,
                          title="Avg Listeners per Artist",
                          labels={"avg_listeners":"Avg Listeners","artist_name":""})
             fa2.update_layout(showlegend=False, xaxis_tickangle=-30)
-            st.plotly_chart(L(fa2, height=360), use_container_width=True)
+            st.plotly_chart(L(fa2, height=360), width="stretch")
 
         st.markdown("<div class='section-header'>Engagement — Avg Replays per Listener</div>", unsafe_allow_html=True)
         fa3 = px.bar(artist_stats.sort_values("avg_ppl", ascending=False),
@@ -255,7 +262,7 @@ if st.session_state.data_loaded:
                      title="Which artist's fans replay tracks most?",
                      labels={"avg_ppl":"Avg Plays / Listener","artist_name":""})
         fa3.update_layout(showlegend=False, xaxis_tickangle=-30)
-        st.plotly_chart(L(fa3, height=360), use_container_width=True)
+        st.plotly_chart(L(fa3, height=360), width="stretch")
 
         # Box plots
         st.markdown("<div class='section-header'>Spread of Playcount & Listeners per Artist</div>", unsafe_allow_html=True)
@@ -265,13 +272,13 @@ if st.session_state.data_loaded:
                          color="artist_name", points="outliers",
                          color_discrete_sequence=PALETTE, title="Playcount Spread")
             fb1.update_layout(showlegend=False, xaxis_tickangle=-30)
-            st.plotly_chart(L(fb1, height=360), use_container_width=True)
+            st.plotly_chart(L(fb1, height=360), width="stretch")
         with c4:
             fb2 = px.box(clean_df, x="artist_name", y="listeners",
                          color="artist_name", points="outliers",
                          color_discrete_sequence=PALETTE, title="Listeners Spread")
             fb2.update_layout(showlegend=False, xaxis_tickangle=-30)
-            st.plotly_chart(L(fb2, height=360), use_container_width=True)
+            st.plotly_chart(L(fb2, height=360), width="stretch")
 
         # Rank vs playcount for seed artist
         seed_df = clean_df[clean_df["artist_name"] == seed_artist].sort_values("rank")
@@ -281,7 +288,7 @@ if st.session_state.data_loaded:
                          hover_data=["track_name"],
                          color_discrete_sequence=["#FF6B6B"],
                          title=f"{seed_artist}: playcount drop-off by chart rank")
-            st.plotly_chart(L(fl, height=340), use_container_width=True)
+            st.plotly_chart(L(fl, height=340), width="stretch")
 
     # ── TAB 3: Genres ──
     with tabs[2]:
@@ -295,7 +302,7 @@ if st.session_state.data_loaded:
                          title="Most Common Genre Tags",
                          labels={"count":"Tag Count","genre":""})
             fg1.update_layout(yaxis=dict(categoryorder="total ascending"), coloraxis_showscale=False)
-            st.plotly_chart(L(fg1, height=520), use_container_width=True)
+            st.plotly_chart(L(fg1, height=520), width="stretch")
 
             # Top genre per artist
             st.markdown("<div class='section-header'>Top Genre Tag per Artist</div>", unsafe_allow_html=True)
@@ -313,7 +320,7 @@ if st.session_state.data_loaded:
                          color_discrete_sequence=PALETTE,
                          title="Top 5 Genre Tags per Artist",
                          labels={"count":"Tag Occurrences","artist_name":"","top_tag":"Tag"})
-            st.plotly_chart(L(fg2, height=460), use_container_width=True)
+            st.plotly_chart(L(fg2, height=460), width="stretch")
 
     # ── TAB 4: Data ────────────────────────────────────────────────────────────
     with tabs[3]:
@@ -338,7 +345,7 @@ if st.session_state.data_loaded:
         if tier_filter and "playcount_tier" in filtered.columns:
             filtered = filtered[filtered["playcount_tier"].isin(tier_filter)]
 
-        st.dataframe(filtered, use_container_width=True, height=420)
+        st.dataframe(filtered, width="stretch", height=420)
 
         col_d1, col_d2 = st.columns(2)
         with col_d1:
