@@ -1,7 +1,7 @@
 import requests
 import os
 from dotenv import load_dotenv
-from utils.logging_utils import log_info
+from utils.logging_utils import log_info, log_error
 
 load_dotenv()
 
@@ -40,18 +40,30 @@ def fetch_artist_top_tracks(artist):
         "artist": artist,
         "api_key": API_KEY,
         "format": "json",
-        "limit": 20
+        "limit": 50
     }
 
     r = requests.get(BASE_URL, params=params)
 
     if r.status_code != 200:
-        log_info(f"Failed fetching tracks for {artist}")
+        log_error(f"Failed fetching tracks for {artist}")
         return []
 
     data = r.json()
+    tracks = data.get("toptracks", {}).get("track", [])
 
-    return data.get("toptracks", {}).get("track", [])
+    processed_tracks = []
+    for t in tracks:
+        processed_tracks.append({
+            "track_name": t["name"],
+            "artist_name": t["artist"]["name"],
+            "playcount": int(t["playcount"]),
+            "listeners": int(t["listeners"]),
+            "rank": int(t.get("@attr", {}).get("rank", 0)),
+            "duration": int(t.get("duration", 0)) if t.get("duration") else None,
+            "tags": [tag["name"] for tag in t.get("toptags", {}).get("tag", [])] if t.get("toptags") else []
+        })
+    return processed_tracks
 
 
 def fetch_similar_artists(artist, limit=5):

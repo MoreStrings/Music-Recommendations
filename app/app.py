@@ -31,34 +31,75 @@ if st.button("Fetch Music Data"):
 if st.session_state.data_loaded:
 
     conn = sqlite3.connect("data/music.db")
-
     df = pd.read_sql("SELECT * FROM tracks", conn)
-
     conn.close()
 
+    st.subheader("Dataset Preview")
+    st.dataframe(df.head(10))
+
+    st.subheader("Descriptive Statistics")
+    st.write(df[["playcount","listeners","rank","duration","num_tags"]].describe())
+
+    # Correlation heatmap
+    st.subheader("Correlation Heatmap")
+    corr = df[["playcount","listeners","rank","duration","num_tags"]].corr()
+    fig_corr = px.imshow(corr, text_auto=True, color_continuous_scale="Viridis")
+    st.plotly_chart(fig_corr, width="stretch")
+
+    # Skewness and kurtosis
+    st.subheader("Skewness & Kurtosis")
+    skewness = df[["playcount","listeners","rank","duration","num_tags"]].skew()
+    kurtosis = df[["playcount","listeners","rank","duration","num_tags"]].kurtosis()
+    st.write("Skewness:")
+    st.write(skewness)
+    st.write("Kurtosis:")
+    st.write(kurtosis)
+
+    # Histogram of numeric columns
+    st.subheader("Histograms")
+    for col in ["playcount","listeners","rank","duration","num_tags"]:
+        fig_hist = px.histogram(df, x=col, nbins=30, title=f"{col} Distribution")
+        st.plotly_chart(fig_hist, width="stretch")
+
+    # Box plots
+    st.subheader("Box Plots")
+    for col in ["playcount","listeners","rank","duration","num_tags"]:
+        fig_box = px.box(df, y=col, points="all", title=f"{col} Boxplot")
+        st.plotly_chart(fig_box, width="stretch")
+
+    # Pair plot / scatter matrix
+    st.subheader("Scatter Matrix (Pair Plot)")
+    fig_pair = px.scatter_matrix(
+        df,
+        dimensions=["playcount","listeners","rank","duration","num_tags"],
+        color="artist_name",
+        hover_data=["track_name"]
+    )
+    st.plotly_chart(fig_pair, width="stretch")
+
+    # Top Tracks Bar Chart
     st.subheader("Top Tracks")
-
     top_tracks = df.sort_values("playcount", ascending=False).head(15)
-
-    fig = px.bar(
+    fig_top = px.bar(
         top_tracks,
         x="track_name",
         y="playcount",
         color="artist_name"
     )
+    st.plotly_chart(fig_top, width="stretch")
 
-    st.plotly_chart(fig, width="stretch")
-
-    fig2 = px.scatter(
+    # Scatter of listeners vs playcount
+    st.subheader("Listeners vs Playcount")
+    fig_scatter = px.scatter(
         df,
         x="listeners",
         y="playcount",
         color="artist_name",
         hover_data=["track_name"]
     )
+    st.plotly_chart(fig_scatter, width="stretch")
 
-    st.plotly_chart(fig2, width="stretch")
-
+    # Download cleaned dataset
     st.download_button(
         "Download Cleaned Dataset",
         df.to_csv(index=False),
