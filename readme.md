@@ -207,3 +207,6 @@ The project also incorporates:
 * **Logging for pipeline monitoring**
 
 ---
+**Notes**
+
+When you don't need to fetch new data, test the dashboard using the same artist to make use of the cache and avoid getting rate limited.

@@ -108,7 +108,7 @@ if "data_loaded" not in st.session_state:
     st.session_state.data_loaded = False
 
 if fetch_btn and artist_input.strip():
-    with st.spinner("Fetching from Last.fm (this takes ~45s on first run, instant after caching)…"):
+    with st.spinner("Fetching from Last.fm (this takes ~5 minutes on the first run, instant after caching)…"):
         artist = run_pipeline(artist_input.strip())
     if not artist:
         st.error("Artist not found.")
