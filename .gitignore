@@ -20,3 +20,6 @@ data/music.db
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Cache
+data/cache/
