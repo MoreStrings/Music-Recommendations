@@ -1,34 +1,61 @@
-import os
 import streamlit as st
-import pandas as pd
 import sqlite3
+import pandas as pd
 import plotly.express as px
 
-DB_PATH = os.path.abspath(os.path.join("data", "music.db"))
+from main_etl import run_pipeline
 
-st.title("🎵 Music ETL Dashboard")
+st.title("Music Recommendation Explorer")
 
-# --- Load data ---
-conn = sqlite3.connect(DB_PATH)
-df = pd.read_sql("SELECT * FROM tracks", conn)
+artist_input = st.text_input("Enter your favorite artist")
+
+if st.button("Fetch Music Data"):
+
+    with st.spinner("Running ETL pipeline..."):
+
+        artist = run_pipeline(artist_input)
+
+    if not artist:
+        st.error("Artist not found")
+    else:
+        st.success(f"Using artist: {artist}")
+
+conn = sqlite3.connect("data/music.db")
+
+try:
+
+    df = pd.read_sql("SELECT * FROM tracks", conn)
+
+    st.subheader("Top Tracks")
+
+    top_tracks = df.sort_values("playcount", ascending=False).head(15)
+
+    fig = px.bar(
+        top_tracks,
+        x="track_name",
+        y="playcount",
+        color="artist_name"
+    )
+
+    st.plotly_chart(fig, width="stretch")
+
+    fig2 = px.scatter(
+        df,
+        x="listeners",
+        y="playcount",
+        color="artist_name",
+        hover_data=["track_name"]
+    )
+
+    st.plotly_chart(fig2, width="stretch")
+
+    st.download_button(
+        "Download Cleaned Dataset",
+        df.to_csv(index=False),
+        file_name="music_data.csv"
+    )
+
+except:
+    st.info("No data yet. Fetch an artist to start.")
+
 conn.close()
-
-st.sidebar.header("Filter")
-artist_filter = st.sidebar.text_input("Artist Name Contains")
-if artist_filter:
-    df = df[df["artist_name"].str.contains(artist_filter, case=False)]
-
-# --- EDA Charts ---
-st.subheader("Top Tracks by Playcount")
-top_tracks = df.sort_values("playcount", ascending=False).head(20)
-fig = px.bar(top_tracks, x="track_name", y="playcount", color="artist_name")
-st.plotly_chart(fig, width="stretch")
-
-st.subheader("Scatter: Playcount vs Listeners")
-fig2 = px.scatter(df, x="listeners", y="playcount", color="artist_name", hover_data=["track_name"])
-st.plotly_chart(fig2, width="stretch")
-
-# --- Downloadable Data ---
-st.subheader("Download Data")
-csv = df.to_csv(index=False)
-st.download_button("Download CSV", csv, "music_data.csv", "text/csv")
