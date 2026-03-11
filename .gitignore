@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+
+# Environment variables (API keys)
+.env
+
+# Database files
+*.db
+data/music.db
+
+# Logs
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

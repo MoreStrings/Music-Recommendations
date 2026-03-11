@@ -1,0 +1,8 @@
+requests
+logging
+pandas
+streamlit
+plotly
+sqlalchemy
+numpy
+python-dotenv

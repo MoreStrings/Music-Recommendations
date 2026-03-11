@@ -1,0 +1,4 @@
+make your .env file
+paste this in
+
+LASTFM_API_KEY = HERE PUT THE API KEY YOU GET FROM LAST.FM
